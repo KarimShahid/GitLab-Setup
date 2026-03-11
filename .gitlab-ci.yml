@@ -47,6 +47,7 @@ deploy:
     - kubectl create namespace song-of-the-day || echo "Namespace already exists"
     - kubectl apply -f manifests/deployment.yml -n song-of-the-day
     - kubectl apply -f manifests/service.yml -n song-of-the-day
+    - kubectl apply -f manifests/ingress.yml -n song-of-the-day
     - kubectl set image deployment/song-of-the-day song-of-the-day=$IMAGE_NAME:$IMAGE_TAG -n song-of-the-day
     - kubectl rollout status deployment/song-of-the-day -n song-of-the-day
     - echo "✅ Deployed to EKS!"
