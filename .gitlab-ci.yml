@@ -26,6 +26,7 @@ build:
     - docker push $IMAGE_NAME:$IMAGE_TAG
   only:
     - main
+    - cicd
 
 
 deploy:
@@ -44,3 +45,4 @@ deploy:
     - kubectl rollout status deployment/myapp
   only:
     - main
+    - cicd
