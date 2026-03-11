@@ -25,6 +25,7 @@ build:
   only:
     - main
 
+
 deploy:
   stage: deploy
   image: amazon/aws-cli:latest
