@@ -1,10 +1,12 @@
 image: docker:20.10
 
 services:
-  - docker:20.10-dind
+  - name: docker:20.10-dind
+    command: ["--tls=false"]
 
 variables:
   DOCKER_TLS_CERTDIR: ""
+  DOCKER_HOST: tcp://docker:2375
   IMAGE_NAME: $DOCKER_USERNAME/myapp
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
   AWS_REGION: us-east-1
@@ -24,6 +26,7 @@ build:
     - docker push $IMAGE_NAME:$IMAGE_TAG
   only:
     - main
+    - cicd
 
 
 deploy:
@@ -42,3 +45,4 @@ deploy:
     - kubectl rollout status deployment/myapp
   only:
     - main
+    - cicd
