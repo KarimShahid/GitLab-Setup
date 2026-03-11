@@ -5,7 +5,7 @@ metadata:
 spec:
   selector:
     app: song-of-the-day
-  type: NodePort
+  type: ClusterIP
   ports:
     - protocol: TCP
       port: 80

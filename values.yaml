@@ -1,0 +1,102 @@
+## GitLab Runner Image
+image:
+  registry: registry.gitlab.com
+  image: gitlab-org/gitlab-runner
+
+imagePullPolicy: IfNotPresent
+
+## GitLab instance URL
+gitlabUrl: "https://git.tekbay.click/" 
+
+# From GitLab Settings > CI/CD > Runners
+runnerToken: "glrt-Hjxa0gbVNbpCaO8up4C9aG86MQp0OjEKdTo0Cw.01.120ltxir9"  
+
+## Unregister runner on termination
+unregisterRunners: true
+terminationGracePeriodSeconds: 3600
+
+## Concurrent jobs
+concurrent: 10
+shutdown_timeout: 0
+checkInterval: 3
+
+## Session server (disabled)
+sessionServer:
+  enabled: false
+
+## RBAC
+rbac:
+  create: true
+  clusterWideAccess: false
+  podSecurityPolicy:
+    enabled: false
+    resourceNames:
+      - gitlab-runner
+  imagePullSecrets: []
+
+## Service Account
+serviceAccount:
+  name: ""
+  annotations: {}
+  imagePullSecrets: []
+
+## Metrics (disabled)
+metrics:
+  enabled: false
+  portName: metrics
+  port: 9252
+  serviceMonitor:
+    enabled: false
+    namespace: ""
+  podMonitor:
+    enabled: false
+    namespace: ""
+
+## Service (disabled)
+service:
+  enabled: false
+  type: ClusterIP
+
+## Runner configuration with DinD
+runners:
+  config: |
+    [[runners]]
+      [runners.kubernetes]
+        namespace = "{{ default .Release.Namespace .Values.runners.jobNamespace }}"
+        image = "docker:24.0"
+        privileged = true
+
+        [[runners.kubernetes.services]]
+          name = "docker:24.0-dind"
+          alias = "docker"
+          environment = ["DOCKER_TLS_CERTDIR="]
+
+        [[runners.kubernetes.volumes.empty_dir]]
+          name = "docker-certs"
+          mount_path = "/certs/client"
+          medium = "Memory"
+
+  cache: {}
+
+## Security context for the runner manager pod
+securityContext:
+  allowPrivilegeEscalation: true
+  readOnlyRootFilesystem: false
+  runAsNonRoot: false
+  privileged: true
+
+## Pod security context
+podSecurityContext:
+  runAsUser: 100
+  fsGroup: 65533
+
+## Resources for the runner manager pod (not job pods)
+resources:
+  requests:
+    memory: "128Mi"
+    cpu: "100m"
+  limits:
+    memory: "256Mi"
+    cpu: "500m"
+
+
