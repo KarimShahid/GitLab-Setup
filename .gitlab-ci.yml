@@ -1,52 +1,52 @@
 default:
   tags:
-    - Ribesh
+    - shahid-runner        # ← routes jobs to your runner
+
+image: docker:24.0
+
+
+services:
+  - name: docker:24.0-dind
+    command: ["--tls=false"]
+
 
 variables:
   DOCKER_TLS_CERTDIR: ""
-  DOCKER_HOST: tcp://docker:2375
-  IMAGE_NAME: $DOCKER_USERNAME/myapp
+  IMAGE_NAME: $DOCKER_USERNAME/song-of-the-day
   IMAGE_TAG: $CI_COMMIT_SHORT_SHA
   AWS_REGION: us-east-1
+  DOCKER_HOST: tcp://docker:2375
+  
 
 stages:
   - build
   - deploy
 
 
-
+# ── Build & Push to DockerHub ──────────────────────
 build:
   stage: build
-  image: docker:20.10
-  services:
-    - name: docker:20.10-dind
-      command: ["--tls=false"]
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    DOCKER_HOST: tcp://docker:2375
   before_script:
-  # Docker login
-  - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - echo "$DOCKER_PASSWORD" | docker login -u "karimshahid" --password-stdin
   script:
+    - echo "Building image $IMAGE_NAME:$IMAGE_TAG"
     - docker build -t $IMAGE_NAME:$IMAGE_TAG .
     - docker push $IMAGE_NAME:$IMAGE_TAG
-  only:
-    - main
+    - echo "✅ Image pushed to DockerHub!"
 
 
+# ── Deploy to EKS ───────────────────────────────────
 deploy:
   stage: deploy
-  image: amazon/aws-cli:latest
-  script:
+  image: amazon/aws-cli
+  before_script:
     - curl -LO https://dl.k8s.io/release/v1.29.0/bin/linux/amd64/kubectl
-    - chmod +x kubectl
-    - mv kubectl /usr/local/bin/
-
-    # Configure kubeconfig
+    - install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
     - aws eks update-kubeconfig --name $EKS_CLUSTER_NAME --region $AWS_REGION
-
-    # Update deployment image
-    - kubectl set image deployment/myapp myapp=$IMAGE_NAME:$IMAGE_TAG
-    - kubectl rollout status deployment/myapp
-  only:
-    - main
+  script:
+    - kubectl create namespace song-of-the-day || echo "Namespace already exists"
+    - kubectl apply -f manifests/deployment.yml -n song-of-the-day
+    - kubectl apply -f manifests/service.yml -n song-of-the-day
+    - kubectl set image deployment/song-of-the-day song-of-the-day=$IMAGE_NAME:$IMAGE_TAG -n song-of-the-day
+    - kubectl rollout status deployment/song-of-the-day -n song-of-the-day
+    - echo "✅ Deployed to EKS!"
