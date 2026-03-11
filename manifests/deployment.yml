@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: song-of-the-day
+  labels:
+    app: song-of-the-day
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: song-of-the-day
+  template:
+    metadata:
+      labels:
+        app: song-of-the-day
+    spec:
+      containers:
+        - name: song-of-the-day
+          image: karimshahid/song-of-the-day:1.0
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "50m"
+            limits:
+              memory: "64Mi"
+              cpu: "100m"
