@@ -1,12 +1,12 @@
 image: docker:20.10
 
 services:
-  - docker:dind
+  - docker:20.10-dind
 
 variables:
-  DOCKER_TLS_CERTDIR: ""              # required for docker:dind
-  IMAGE_NAME: $DOCKER_USERNAME/myapp  # Docker Hub repo
-  IMAGE_TAG: latest
+  DOCKER_TLS_CERTDIR: ""
+  IMAGE_NAME: $DOCKER_USERNAME/myapp
+  IMAGE_TAG: $CI_COMMIT_SHORT_SHA
   AWS_REGION: us-east-1
 
 stages:
@@ -14,24 +14,30 @@ stages:
   - deploy
 
 before_script:
-  - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
+  # Docker login
+  - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
 
 build:
   stage: build
   script:
     - docker build -t $IMAGE_NAME:$IMAGE_TAG .
     - docker push $IMAGE_NAME:$IMAGE_TAG
+  only:
+    - main
 
 deploy:
   stage: deploy
-  image: amazon/aws-cli
+  image: amazon/aws-cli:latest
   script:
-    - yum install -y curl
     - curl -LO https://dl.k8s.io/release/v1.29.0/bin/linux/amd64/kubectl
-    - install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+    - chmod +x kubectl
+    - mv kubectl /usr/local/bin/
 
-    # Configure kubeconfig for EKS
+    # Configure kubeconfig
     - aws eks update-kubeconfig --name $EKS_CLUSTER_NAME --region $AWS_REGION
 
     # Update deployment image
     - kubectl set image deployment/myapp myapp=$IMAGE_NAME:$IMAGE_TAG
+    - kubectl rollout status deployment/myapp
+  only:
+    - main
