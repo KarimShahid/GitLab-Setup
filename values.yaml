@@ -9,7 +9,7 @@ imagePullPolicy: IfNotPresent
 gitlabUrl: "https://git.tekbay.click/" 
 
 # From GitLab Settings > CI/CD > Runners
-runnerToken: "glrt-Hjxa0gbVNbpCaO8up4C9aG86MQp0OjEKdTo0Cw.01.120ltxir9"  
+runnerToken: "glrt-H******************01.120ltxir9"  
 
 ## Unregister runner on termination
 unregisterRunners: true
