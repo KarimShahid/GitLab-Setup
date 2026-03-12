@@ -51,3 +51,6 @@ deploy:
     - kubectl set image deployment/song-of-the-day song-of-the-day=$IMAGE_NAME:$IMAGE_TAG -n song-of-the-day
     - kubectl rollout status deployment/song-of-the-day -n song-of-the-day
     - echo "✅ Deployed to EKS!"
+  rules:
+  - changes:
+      - index.html
