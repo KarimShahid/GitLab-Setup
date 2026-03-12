@@ -33,6 +33,9 @@ build:
     - docker build -t $IMAGE_NAME:$IMAGE_TAG .
     - docker push $IMAGE_NAME:$IMAGE_TAG
     - echo "✅ Image pushed to DockerHub!"
+  rules:
+  - changes:
+      - index.html
 
 
 # ── Deploy to EKS ───────────────────────────────────
